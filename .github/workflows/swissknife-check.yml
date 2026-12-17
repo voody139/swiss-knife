@@ -1,0 +1,34 @@
+
+name: Swiss Knife Build Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check Xcode
+        run: xcodebuild -version
+
+      - name: Check project and scheme
+        run: |
+          xcodebuild -list -project "Swiss Knife.xcodeproj"
+
+      - name: Check build script
+        run: |
+          test -f build_swissknife_ipa.sh
+          bash -n build_swissknife_ipa.sh
+          echo "Script syntax is valid"
+
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SwissKnife-Diagnostics
+          path: "*.log"
+          if-no-files-found: ignore
